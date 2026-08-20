@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspección digital de extintores — NOM-002-STPS-2010</title>
+<style>
+  :root{
+    --azul:#3f7cb0; --azul-osc:#2c5a82; --azul-claro:#eaf2f8;
+    --verde:#2f8f5b; --verde-claro:#e5f5ec;
+    --rojo:#c0392b; --rojo-claro:#fbeae8;
+    --ambar:#b8860b; --ambar-claro:#fbf3e0;
+    --gris:#5a5f66; --borde:#d8dee5; --fondo:#f4f6f8; --texto:#22282f; --texto-sec:#5a6472;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px;}
+  header{background:linear-gradient(180deg,var(--azul-osc),var(--azul));color:#fff;padding:22px 20px;border-radius:12px;margin-bottom:18px;}
+  header h1{margin:0 0 4px;font-size:19px;font-weight:600;letter-spacing:.2px;}
+  header p{margin:0;font-size:12.5px;opacity:.9;}
+  nav{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+  nav button{flex:1;min-width:120px;padding:10px 8px;border:1px solid var(--borde);background:#fff;border-radius:9px;font-size:13px;font-weight:600;color:var(--texto-sec);cursor:pointer;}
+  nav button.active{background:var(--azul);color:#fff;border-color:var(--azul);}
+  section{display:none;}
+  section.active{display:block;}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:16px 18px;margin-bottom:14px;}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--azul-osc);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  label{font-size:12px;color:var(--texto-sec);font-weight:600;display:block;margin-bottom:4px;}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:7px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--texto);}
+  textarea{resize:vertical;min-height:44px;}
+  .field{margin-bottom:10px;}
+  .btn{padding:9px 16px;border-radius:8px;border:1px solid var(--azul);background:var(--azul);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;}
+  .btn.secondary{background:#fff;color:var(--azul);}
+  .btn.danger{background:#fff;color:var(--rojo);border-color:var(--rojo);}
+  .btn.small{padding:6px 10px;font-size:12px;}
+  .row-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:8px 8px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top;}
+  th{color:var(--texto-sec);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;}
+  .pill.ok{background:var(--verde-claro);color:var(--verde);}
+  .pill.bad{background:var(--rojo-claro);color:var(--rojo);}
+  .pill.warn{background:var(--ambar-claro);color:var(--ambar);}
+  .empty{color:var(--texto-sec);font-size:13px;padding:18px 0;text-align:center;}
+  .chk-item{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px dashed var(--borde);}
+  .chk-item:last-child{border-bottom:none;}
+  .chk-item input[type=checkbox]{width:17px;height:17px;margin-top:2px;flex-shrink:0;}
+  .chk-item .txt{font-size:13px;line-height:1.4;}
+  .chk-item .code{font-weight:700;color:var(--azul-osc);margin-right:4px;}
+  .ext-select{margin-bottom:14px;}
+  .status-toggle{display:flex;gap:8px;margin:10px 0;}
+  .status-toggle button{flex:1;padding:10px;border-radius:8px;border:1.5px solid var(--borde);background:#fff;font-size:13px;font-weight:700;cursor:pointer;color:var(--texto-sec);}
+  .status-toggle button.sel-ok{border-color:var(--verde);background:var(--verde-claro);color:var(--verde);}
+  .status-toggle button.sel-bad{border-color:var(--rojo);background:var(--rojo-claro);color:var(--rojo);}
+  .banner{background:var(--azul-claro);color:var(--azul-osc);font-size:12.5px;padding:9px 12px;border-radius:8px;margin-bottom:14px;}
+  .small-note{font-size:11.5px;color:var(--texto-sec);margin-top:6px;}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;}
+  .search{max-width:220px;}
+  .badge-count{background:var(--azul-claro);color:var(--azul-osc);padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;}
+  .pend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--borde);}
+  .pend-row:last-child{border-bottom:none;}
+  .pend-info .num{font-weight:700;font-size:13.5px;}
+  .pend-info .loc{font-size:12px;color:var(--texto-sec);}
+  .foto-preview{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .foto-thumb{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--borde);}
+  .foto-thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;}
+  .foto-thumb .rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;cursor:pointer;padding:0;}
+  .hist-fotos{display:flex;gap:5px;flex-wrap:wrap;}
+  .hist-fotos img{width:38px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--borde);cursor:pointer;}
+  .lightbox{position:static;margin:14px 0;padding:10px;background:var(--fondo);border:1px solid var(--borde);border-radius:10px;text-align:center;}
+  .lightbox img{max-width:100%;max-height:420px;border-radius:8px;}
+  .lightbox button{margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Inspección digital de extintores</h1>
+    <p>Programa de revisión mensual — NOM-002-STPS-2010, numerales 7.2 y 7.3</p>
+  </header>
+
+  <nav>
+    <button data-tab="tab-extintores" class="active">Extintores</button>
+    <button data-tab="tab-inspeccion">Inspección mensual</button>
+    <button data-tab="tab-historial">Historial y seguimiento</button>
+  </nav>
+
+  <section id="tab-extintores" class="active">
+    <div class="card">
+      <h2>Registrar / editar extintor</h2>
+      <div class="grid3">
+        <div class="field"><label>Número de control</label><input id="ext-numero" placeholder="EXT-001"></div>
+        <div class="field"><label>Localización</label><input id="ext-loc" placeholder="Almacén, planta baja"></div>
+        <div class="field"><label>Tipo / agente</label>
+          <select id="ext-tipo">
+            <option>Polvo químico seco (ABC)</option>
+            <option>Polvo químico seco (BC)</option>
+            <option>CO2</option>
+            <option>Agua / agua con aditivos</option>
+            <option>Espuma</option>
+            <option>Agente limpio</option>
+            <option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Capacidad nominal</label><input id="ext-cap" placeholder="4.5 kg / 6 kg / 9 L"></div>
+        <div class="field"><label>Fecha de recarga</label><input id="ext-recarga" type="date"></div>
+        <div class="field"><label>Vigencia / próxima recarga</label><input id="ext-vence" type="date"></div>
+      </div>
+      <input type="hidden" id="ext-id">
+      <div class="row-actions">
+        <button class="btn secondary small" id="ext-cancel" style="display:none;">Cancelar edición</button>
+        <button class="btn" id="ext-guardar">Guardar extintor</button>
+      </div>
+    </div>
+
+    <div class="card" id="pend-card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Pendientes de revisar este mes <span class="badge-count" id="pend-count">0</span></h2>
+        <span class="small-note" id="pend-mes-label"></span>
+      </div>
+      <div id="pend-lista"><div class="empty">Registra extintores para ver los pendientes del mes.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Extintores registrados <span class="badge-count" id="ext-count">0</span></h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="search" id="ext-buscar" placeholder="Buscar por número o área">
+          <button class="btn secondary small" id="ext-cargar-lista">Cargar lista predefinida</button>
+        </div>
+      </div>
+      <div id="ext-lista"><div class="empty">Aún no hay extintores registrados.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-inspeccion">
+    <div class="banner">Marca cada inciso conforme lo verifiques físicamente frente al extintor. Los incisos siguen el numeral 7.2 de la NOM-002-STPS-2010.</div>
+    <div class="card">
+      <div class="grid3">
+        <div class="field"><label>Extintor a inspeccionar</label>
+          <select id="insp-ext" class="ext-select"></select>
+        </div>
+        <div class="field"><label>Fecha de inspección</label><input id="insp-fecha" type="date"></div>
+        <div class="field"><label>Responsable de la inspección</label>
+          <select id="insp-resp">
+            <option value="Beatriz Rosado Cruz / Supervisor de Seguridad Industrial">Beatriz Rosado Cruz — Supervisor de Seguridad Industrial</option>
+            <option value="Miguel Alejandro Balam Koyoc / Asistente de Seguridad Industrial">Miguel Alejandro Balam Koyoc — Asistente de Seguridad Industrial</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="insp-checklist"></div>
+
+      <div class="status-toggle">
+        <button id="btn-operativo-si" onclick="setOperativo(true)">Operativo</button>
+        <button id="btn-operativo-no" onclick="setOperativo(false)">No operativo</button>
+      </div>
+
+      <div class="field">
+        <label>Desviaciones encontradas (detalle)</label>
+        <textarea id="insp-desv" placeholder="Describe cualquier desviación detectada, aunque el equipo siga operativo"></textarea>
+      </div>
+      <div class="field">
+        <label>Seguimiento / acción correctiva</label>
+        <textarea id="insp-seg" placeholder="Ej. se envía a recarga, se repone señalización, se reporta a mantenimiento..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Fotos del extintor (opcional, máx. 3)</label>
+        <input type="file" id="insp-fotos" accept="image/*" capture="environment" multiple>
+        <div id="insp-fotos-preview" class="foto-preview"></div>
+        <div class="small-note">Las fotos se comprimen automáticamente antes de guardarse.</div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn" id="insp-guardar">Guardar inspección</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-historial">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Historial de inspecciones <span class="badge-count" id="hist-count">0</span></h2>
+        <button class="btn secondary small" id="hist-exportar">Exportar CSV</button>
+      </div>
+      <div id="hist-lista"><div class="empty">Aún no se han registrado inspecciones.</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CHECKLIST_GROUPS = [
+  {
+    titulo: 'Ubicación y accesibilidad',
+    items: [
+      {id:'g1-1', txt:'Se encuentra en la ubicación asignada en el plano.'},
+      {id:'g1-2', txt:'Su ubicación es en un lugar visible.'},
+      {id:'g1-3', txt:'Tiene fácil acceso.'},
+      {id:'g1-4', txt:'Está libre de obstáculos.'},
+      {id:'g1-5', txt:'Se encuentra señalizado.'}
+    ]
+  },
+  {
+    titulo: 'Sello, precinto y pasador de seguridad',
+    items: [
+      {id:'g2-1', txt:'Cuenta con el sello o fleje de garantía sin violar.'},
+      {id:'g2-2', txt:'El precinto de seguridad no está desgastado ni alterado.'},
+      {id:'g2-3', txt:'Cuenta con el pasador de seguridad.'}
+    ]
+  },
+  {
+    titulo: 'Manómetro',
+    nota: 'No aplica para extintores de CO2.',
+    items: [
+      {id:'g3-1', txt:'La aguja se encuentra en la zona verde.'},
+      {id:'g3-2', txt:'La carátula es legible y visible.'}
+    ]
+  },
+  {
+    titulo: 'Boquilla, difusor o manguera',
+    items: [
+      {id:'g4-1', txt:'Están limpias.'},
+      {id:'g4-2', txt:'No están obstruidas en su interior.'},
+      {id:'g4-3', txt:'No presentan cuarteaduras ni cortes.'},
+      {id:'g4-4', txt:'Están correctamente acopladas y firmes sus conexiones.'},
+      {id:'g4-5', txt:'Están en buenas condiciones generales.'}
+    ]
+  },
+  {
+    titulo: 'Etiqueta de collarín',
+    nota: 'Aplica solo a extintores de polvo químico seco.',
+    items: [
+      {id:'g5-1', txt:'Cuenta con la etiqueta de collarín.'}
+    ]
+  },
+  {
+    titulo: 'Instrucciones de uso y tipo de fuego',
+    items: [
+      {id:'g6-1', txt:'Son legibles y correctas.'}
+    ]
+  },
+  {
+    titulo: 'Etiqueta de servicio de mantenimiento',
+    items: [
+      {id:'g7-1', txt:'Está sin daño alguno.'},
+      {id:'g7-2', txt:'Es legible.'},
+      {id:'g7-3', txt:'Indica el mes y año del último servicio de mantenimiento realizado.'}
+    ]
+  },
+  {
+    titulo: 'Cilindro',
+    items: [
+      {id:'g8-1', txt:'No presenta golpes.'},
+      {id:'g8-2', txt:'No tiene pliegues en el cuerpo.'}
+    ]
+  },
+  {
+    titulo: 'Prueba hidrostática',
+    items: [
+      {id:'g9-1', txt:'No han pasado más de 5 años desde la última prueba hidrostática.'},
+      {id:'g9-2', txt:'No presenta pérdida notable de pintura exterior ni corrosión.'}
+    ]
+  },
+  {
+    titulo: 'Ruedas de las unidades móviles',
+    nota: 'Aplica solo a extintores móviles.',
+    items: [
+      {id:'g10-1', txt:'Se conservan redondas.'},
+      {id:'g10-2', txt:'Giran libremente en el eje de apoyo y no se atascan.'}
+    ]
+  }
+];
+
+const CHECKLIST = CHECKLIST_GROUPS.flatMap(g => g.items.map(it => ({...it, grupoTitulo: g.titulo})));
+
+let extintores = [];
+let inspecciones = [];
+let editandoId = null;
+
+const EXTINTORES_PREDEFINIDOS = [
+  ['07','Tractor de arrastre de aeronave','PQS','4.5 kg','2026-07-24','2027-07-24'],
+  ['09','Ingeniería (suministros)','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['10','Caseta de vigilancia','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['11','Oficina de contratos','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['12','Hangar (afuera de avionics)','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['13','Oficina de Inspección','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['14','Edificio de pasajeros (Sala de espera)','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['15','Edificio de pasajeros (Pasillo)','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['16','Sala de gerencia','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['17','Ingeniería (salida)','PQS','6.0 kg','2026-07-24','2027-07-24'],
+  ['19','Entrada edificio de operaciones','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['20','Concreto 8 (Rincón)','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['22','Pasillo áreas calidad-gerencia Mantto','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['24','Pasillo del edificio operaciones','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['25','Sala de pilotos (Edif. Operaciones)','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['26','Hangar (Pasillo seg. Ind-Inspección)','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['27','Hangar afuera de componentes','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['28','Taller de láminas','PQS','9.0 kg','2026-07-24','2027-07-24'],
+  ['32','Hangar ANEXO','PQS','11.0 kg','2026-07-24','2027-07-24'],
+  ['33','Mantenimiento a instalaciones','PQS','11.0 kg','2026-07-24','2027-07-24'],
+  ['34','Taller de pintura','PQS','11.0 kg','2026-07-24','2027-07-24'],
+  ['36','Oficina de mantenimiento aeronáutico','PQS','11.0 kg','2026-07-24','2027-07-24'],
+  ['37','Pipa de combustible ECO 20','PQS','11.0 kg','2026-07-24','2027-07-24'],
+  ['38','Pipa de combustible ECO 18','PQS','12.0 kg','2026-07-24','2027-07-24'],
+  ['39','Pipa de combustible ECO 19','PQS','12.0 kg','2026-07-24','2027-07-24'],
+  ['40','Pipa de combustible ECO 20','PQS','12.0 kg','2026-07-24','2027-07-24'],
+  ['41','Pipa de combustible ECO 18','PQS','12.0 kg','2026-07-24','2027-07-24'],
+  ['42','Almacén de químicos','PQS','12.0 kg','2026-07-24','2027-07-24'],
+  ['43','Área de combustible','PQS','12.0 kg','2026-07-24','2027-07-24'],
+  ['44','Área de despacho de vuelo','CO2','4.5 kg','2026-07-24','2027-07-24'],
+  ['47','Junto a la toma de ósmosis','PQS','68.0 kg','2026-07-24','2027-07-24'],
+  ['48','Concreto 3','PQS','68.0 kg','2026-07-24','2027-07-24'],
+  ['49','Fuera de Almacén temporal de residuos peligrosos','PQS','68.0 kg','2026-07-24','2027-07-24'],
+  ['50','Frente al área de calidad de combustible','PQS','68.0 kg','2026-07-24','2027-07-24'],
+  ['56','Frente puerta de SAI-Sistemas','CO2','6.8 kg','2026-07-24','2027-07-24'],
+  ['58','Edificio de pasajeros (SAI)','CO2','6.8 kg','2026-07-24','2027-07-24']
+];
+
+function tipoLegible(codigo){
+  if(codigo==='PQS') return 'Polvo químico seco (ABC)';
+  if(codigo==='CO2') return 'CO2';
+  return codigo;
+}
+
+async function cargarListaPredefinida(){
+  const existentes = new Set(extintores.map(e=>e.numero));
+  let agregados = 0;
+  EXTINTORES_PREDEFINIDOS.forEach(([numero,loc,tipo,cap,recarga,vence])=>{
+    if(existentes.has(numero)) return;
+    extintores.push({
+      id: uid(), numero, loc, tipo: tipoLegible(tipo), cap, recarga, vence
+    });
+    agregados++;
+  });
+  await guardarExtintores();
+  renderExtintores();
+  renderSelectorInspeccion();
+  renderPendientes();
+  alert(agregados > 0 ? `Se agregaron ${agregados} extintores nuevos.` : 'Todos esos extintores ya estaban registrados.');
+}
+document.getElementById('ext-cargar-lista').addEventListener('click', cargarListaPredefinida);
+
+function uid(){ return 'x' + Date.now() + Math.random().toString(16).slice(2,7); }
+
+async function cargarDatos(){
+  try{
+    const r = await window.storage.get('extintores-lista');
+    extintores = r ? JSON.parse(r.value) : [];
+  }catch(e){ extintores = []; }
+  try{
+    const r = await window.storage.get('inspecciones-lista');
+    inspecciones = r ? JSON.parse(r.value) : [];
+  }catch(e){ inspecciones = []; }
+  renderExtintores();
+  renderSelectorInspeccion();
+  renderHistorial();
+  renderPendientes();
+}
+
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function mesActualKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+
+function fueRevisadoEsteMes(extId){
+  const key = mesActualKey();
+  return inspecciones.some(r => r.extId===extId && r.fecha && r.fecha.slice(0,7)===key);
+}
+
+function renderPendientes(){
+  const d = new Date();
+  document.getElementById('pend-mes-label').textContent = MESES[d.getMonth()] + ' ' + d.getFullYear();
+  const pendientes = extintores.filter(e => !fueRevisadoEsteMes(e.id));
+  document.getElementById('pend-count').textContent = pendientes.length;
+  const cont = document.getElementById('pend-lista');
+  const card = document.getElementById('pend-card');
+  if(extintores.length===0){
+    cont.innerHTML = '<div class="empty">Registra extintores para ver los pendientes del mes.</div>';
+    card.style.borderColor = 'var(--borde)';
+    return;
+  }
+  if(pendientes.length===0){
+    cont.innerHTML = '<div class="empty">Todos los extintores fueron revisados este mes.</div>';
+    card.style.borderColor = 'var(--verde)';
+    return;
+  }
+  card.style.borderColor = 'var(--rojo)';
+  cont.innerHTML = pendientes.map(e=>`
+    <div class="pend-row">
+      <div class="pend-info">
+        <div class="num">${escapeHtml(e.numero)}</div>
+        <div class="loc">${escapeHtml(e.loc)}</div>
+      </div>
+      <button class="btn small" onclick="irAInspeccionar('${e.id}')">Inspeccionar</button>
+    </div>
+  `).join('');
+}
+
+function irAInspeccionar(extId){
+  document.querySelector('nav button[data-tab="tab-inspeccion"]').click();
+  document.getElementById('insp-ext').value = extId;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function guardarExtintores(){
+  await window.storage.set('extintores-lista', JSON.stringify(extintores));
+}
+async function guardarInspecciones(){
+  await window.storage.set('inspecciones-lista', JSON.stringify(inspecciones));
+}
+
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('ext-guardar').addEventListener('click', async ()=>{
+  const numero = document.getElementById('ext-numero').value.trim();
+  const loc = document.getElementById('ext-loc').value.trim();
+  if(!numero || !loc){
+    alert('Ingresa al menos el número de control y la localización.');
+    return;
+  }
+  const data = {
+    id: editandoId || uid(),
+    numero, loc,
+    tipo: document.getElementById('ext-tipo').value,
+    cap: document.getElementById('ext-cap').value.trim(),
+    recarga: document.getElementById('ext-recarga').value,
+    vence: document.getElementById('ext-vence').value
+  };
+  if(editandoId){
+    extintores = extintores.map(e=> e.id===editandoId ? data : e);
+  } else {
+    extintores.push(data);
+  }
+  await guardarExtintores();
+  limpiarFormExtintor();
+  renderExtintores();
+  renderSelectorInspeccion();
+  renderPendientes();
+});
+
+document.getElementById('ext-cancel').addEventListener('click', limpiarFormExtintor);
+
+function limpiarFormExtintor(){
+  editandoId = null;
+  ['ext-numero','ext-loc','ext-cap','ext-recarga','ext-vence'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ext-tipo').selectedIndex = 0;
+  document.getElementById('ext-cancel').style.display = 'none';
+}
+
+function editarExtintor(id){
+  const e = extintores.find(x=>x.id===id);
+  if(!e) return;
+  editandoId = id;
+  document.getElementById('ext-numero').value = e.numero;
+  document.getElementById('ext-loc').value = e.loc;
+  document.getElementById('ext-tipo').value = e.tipo;
+  document.getElementById('ext-cap').value = e.cap || '';
+  document.getElementById('ext-recarga').value = e.recarga || '';
+  document.getElementById('ext-vence').value = e.vence || '';
+  document.getElementById('ext-cancel').style.display = 'inline-block';
+  document.querySelector('nav button[data-tab="tab-extintores"]').click();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function eliminarExtintor(id){
+  if(!confirm('¿Eliminar este extintor? El historial de inspecciones asociado se conserva.')) return;
+  extintores = extintores.filter(e=>e.id!==id);
+  await guardarExtintores();
+  renderExtintores();
+  renderSelectorInspeccion();
+  renderPendientes();
+}
+
+function renderExtintores(){
+  const cont = document.getElementById('ext-lista');
+  document.getElementById('ext-count').textContent = extintores.length;
+  const q = (document.getElementById('ext-buscar').value||'').toLowerCase();
+  const lista = extintores.filter(e => (e.numero+e.loc).toLowerCase().includes(q));
+  if(lista.length===0){
+    cont.innerHTML = '<div class="empty">Sin resultados.</div>';
+    return;
+  }
+  let html = '<table><tr><th>Número</th><th>Localización</th><th>Tipo</th><th>Capacidad</th><th>Vence</th><th>Este mes</th><th></th></tr>';
+  lista.forEach(e=>{
+    const vencePronto = e.vence && (new Date(e.vence) - new Date()) < 1000*60*60*24*30;
+    const revisado = fueRevisadoEsteMes(e.id);
+    html += `<tr>
+      <td>${escapeHtml(e.numero)}</td>
+      <td>${escapeHtml(e.loc)}</td>
+      <td>${escapeHtml(e.tipo)}</td>
+      <td>${escapeHtml(e.cap||'—')}</td>
+      <td>${e.vence ? `<span class="pill ${vencePronto?'warn':'ok'}">${e.vence}</span>` : '—'}</td>
+      <td><span class="pill ${revisado?'ok':'bad'}">${revisado?'Revisado':'Pendiente'}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn secondary small" onclick="editarExtintor('${e.id}')">Editar</button>
+        <button class="btn danger small" onclick="eliminarExtintor('${e.id}')">Eliminar</button>
+      </td>
+    </tr>`;
+  });
+  html += '</table>';
+  cont.innerHTML = html;
+}
+document.getElementById('ext-buscar').addEventListener('input', renderExtintores);
+
+function renderSelectorInspeccion(){
+  const sel = document.getElementById('insp-ext');
+  sel.innerHTML = extintores.length
+    ? extintores.map(e=>`<option value="${e.id}">${escapeHtml(e.numero)} — ${escapeHtml(e.loc)}</option>`).join('')
+    : '<option value="">Registra un extintor primero</option>';
+  renderChecklist();
+}
+
+function renderChecklist(){
+  const cont = document.getElementById('insp-checklist');
+  let html = '';
+  let lastGrupo = null;
+  CHECKLIST.forEach(item=>{
+    if(item.grupo === 'l' && lastGrupo !== 'l'){
+      html += `<div style="margin-top:6px;font-size:12.5px;font-weight:700;color:var(--azul-osc);">Inciso l) — La etiqueta cuenta con la siguiente información vigente:</div>`;
+    }
+    lastGrupo = item.grupo || null;
+    const indent = item.grupo ? 'margin-left:14px;' : '';
+    html += `
+      <div class="chk-item" style="${indent}">
+        <input type="checkbox" id="chk-${item.id}">
+        <div class="txt">
+          <span class="code">${item.grupo ? item.id.replace('l','') + ')' : item.id + ')'}</span>${item.txt}
+          ${item.nota ? `<div class="small-note" style="margin-top:2px;">${item.nota}</div>` : ''}
+        </div>
+      </div>
+    `;
+  });
+  cont.innerHTML = html;
+}
+renderChecklist();
+
+let operativoActual = null;
+let fotosTemp = [];
+
+function comprimirImagen(file, maxDim=640, calidad=0.65){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w > h && w > maxDim){ h = Math.round(h * maxDim/w); w = maxDim; }
+        else if(h > maxDim){ w = Math.round(w * maxDim/h); h = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', calidad));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('insp-fotos').addEventListener('change', async (e)=>{
+  const files = Array.from(e.target.files).slice(0, 3 - fotosTemp.length);
+  for(const f of files){
+    try{
+      const dataUrl = await comprimirImagen(f);
+      fotosTemp.push(dataUrl);
+    }catch(err){ /* ignora archivo que falle */ }
+  }
+  e.target.value = '';
+  renderFotosPreview();
+});
+
+function renderFotosPreview(){
+  const cont = document.getElementById('insp-fotos-preview');
+  cont.innerHTML = fotosTemp.map((f,i)=>`
+    <div class="foto-thumb">
+      <img src="${f}" onclick="window.open('${f}','_blank')">
+      <button class="rm" onclick="quitarFoto(${i})">×</button>
+    </div>
+  `).join('');
+}
+function quitarFoto(i){
+  fotosTemp.splice(i,1);
+  renderFotosPreview();
+}
+
+function setOperativo(val){
+  operativoActual = val;
+  document.getElementById('btn-operativo-si').classList.toggle('sel-ok', val===true);
+  document.getElementById('btn-operativo-no').classList.toggle('sel-bad', val===false);
+}
+
+document.getElementById('insp-guardar').addEventListener('click', async ()=>{
+  const extId = document.getElementById('insp-ext').value;
+  const fecha = document.getElementById('insp-fecha').value;
+  const resp = document.getElementById('insp-resp').value.trim();
+  if(!extId){ alert('Selecciona un extintor.'); return; }
+  if(!fecha){ alert('Indica la fecha de inspección.'); return; }
+  if(!resp){ alert('Indica el nombre del responsable.'); return; }
+  if(operativoActual===null){ alert('Indica si el equipo se encuentra operativo o no.'); return; }
+
+  const items = {};
+  CHECKLIST.forEach(it=>{ items[it.id] = document.getElementById('chk-'+it.id).checked; });
+  const incumplidos = CHECKLIST.filter(it=>!items[it.id]).length;
+
+  const ext = extintores.find(e=>e.id===extId);
+  const registro = {
+    id: uid(),
+    extId, numero: ext ? ext.numero : '', loc: ext ? ext.loc : '',
+    fecha, resp, items, incumplidos,
+    operativo: operativoActual,
+    desviaciones: document.getElementById('insp-desv').value.trim(),
+    seguimiento: document.getElementById('insp-seg').value.trim(),
+    fotos: fotosTemp.slice()
+  };
+  inspecciones.unshift(registro);
+  await guardarInspecciones();
+
+  document.getElementById('insp-fecha').value='';
+  document.getElementById('insp-resp').value='';
+  document.getElementById('insp-desv').value='';
+  document.getElementById('insp-seg').value='';
+  operativoActual = null;
+  fotosTemp = [];
+  renderFotosPreview();
+  document.getElementById('btn-operativo-si').classList.remove('sel-ok');
+  document.getElementById('btn-operativo-no').classList.remove('sel-bad');
+  renderChecklist();
+  renderHistorial();
+  renderPendientes();
+  document.querySelector('nav button[data-tab="tab-historial"]').click();
+});
+
+function renderHistorial(){
+  const cont = document.getElementById('hist-lista');
+  document.getElementById('hist-count').textContent = inspecciones.length;
+  if(inspecciones.length===0){
+    cont.innerHTML = '<div class="empty">Aún no se han registrado inspecciones.</div>';
+    return;
+  }
+  let html = '<table><tr><th>Fecha</th><th>Extintor</th><th>Localización</th><th>Responsable</th><th>Estado</th><th>Incumplidos</th><th>Fotos</th><th>Seguimiento</th></tr>';
+  inspecciones.forEach(r=>{
+    const fotosHtml = (r.fotos && r.fotos.length)
+      ? `<div class="hist-fotos">${r.fotos.map(f=>`<img src="${f}" onclick="window.open('${f}','_blank')">`).join('')}</div>`
+      : '—';
+    html += `<tr>
+      <td>${r.fecha}</td>
+      <td>${escapeHtml(r.numero)}</td>
+      <td>${escapeHtml(r.loc)}</td>
+      <td>${escapeHtml(r.resp)}</td>
+      <td><span class="pill ${r.operativo?'ok':'bad'}">${r.operativo?'Operativo':'No operativo'}</span></td>
+      <td>${r.incumplidos>0 ? `<span class="pill warn">${r.incumplidos}</span>` : '<span class="pill ok">0</span>'}</td>
+      <td>${fotosHtml}</td>
+      <td>${escapeHtml(r.seguimiento||'—')}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  cont.innerHTML = html;
+}
+
+document.getElementById('hist-exportar').addEventListener('click', ()=>{
+  if(inspecciones.length===0){ alert('No hay inspecciones para exportar.'); return; }
+  const headers = ['Fecha','Numero de control','Localizacion','Responsable','Operativo','Puntos incumplidos','Desviaciones','Seguimiento'].concat(CHECKLIST.map(c=>'Inciso '+c.id));
+  const rows = inspecciones.map(r=>[
+    r.fecha, r.numero, r.loc, r.resp, r.operativo?'Si':'No', r.incumplidos, r.desviaciones||'', r.seguimiento||''
+  ].concat(CHECKLIST.map(c=> r.items[c.id] ? 'Cumple' : 'No cumple')));
+  const csv = [headers, ...rows].map(row =>
+    row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')
+  ).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'historial_inspeccion_extintores.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+cargarDatos();
+</script>
+</body>
+</html>
